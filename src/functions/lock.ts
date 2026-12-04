@@ -9,7 +9,13 @@ import {LOCK_METADATA} from './lock-metadata.ts'
 import {COLORS} from './colors.ts'
 import {API_HEADERS} from './api-headers.ts'
 import {formatLockReason} from './format-lock-reason.ts'
-import {getActionInput, saveActionState, setActionOutput} from '../action-io.ts'
+import {commandBody} from './command-body.ts'
+import {
+  getActionInput,
+  getBooleanActionInput,
+  saveActionState,
+  setActionOutput
+} from '../action-io.ts'
 import {
   issueCommentContext,
   legacyApiError,
@@ -381,7 +387,10 @@ function findEnvironment(
   | {readonly environment: null; readonly global: true}
   | {readonly environment: string; readonly global: false} {
   // Get the body of the comment
-  let body = issueCommentContext(context).payload.comment.body.trim()
+  let body = commandBody(
+    issueCommentContext(context).payload.comment.body,
+    getBooleanActionInput('first_line_only')
+  )
 
   // Get the global lock flag from the Action input
   const globalFlag = getActionInput('global_lock_flag').trim()
@@ -444,8 +453,10 @@ function findReason(
   const globalFlag = getActionInput('global_lock_flag').trim()
 
   // Get the body of the comment and remove the global lock flag from the string
-  const body = issueCommentContext(context)
-    .payload.comment.body.trim()
+  const body = commandBody(
+    issueCommentContext(context).payload.comment.body,
+    getBooleanActionInput('first_line_only')
+  )
     .replace(globalFlag, '')
     .trim()
 

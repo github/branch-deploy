@@ -35449,6 +35449,7 @@ const ACTION_INPUT_KEYS = (/* unused pure expression or super */ null && ([
     'disable_lock',
     'allow_sha_deployments',
     'disable_naked_commands',
+    'first_line_only',
     'successful_deploy_labels',
     'successful_noop_labels',
     'failed_deploy_labels',
@@ -35474,6 +35475,7 @@ const BOOLEAN_ACTION_INPUT_KEYS = (/* unused pure expression or super */ null &&
     'disable_lock',
     'allow_sha_deployments',
     'disable_naked_commands',
+    'first_line_only',
     'skip_successful_noop_labels_if_approved',
     'skip_successful_deploy_labels_if_approved',
     'use_security_warnings',
@@ -38087,7 +38089,22 @@ function formatLockReason(reason) {
     return `- __Reason__:\n\n${codeBlock}`;
 }
 
+;// CONCATENATED MODULE: ./src/functions/command-body.ts
+// Text on later lines (signatures, tool footers, notes) is not part of the command.
+// :param body: The raw comment body
+// :param firstLineOnly: Whether to keep only the first line of the comment
+// :returns: The trimmed comment body to parse as a command
+function commandBody(body, firstLineOnly) {
+    const trimmed = body.trim();
+    if (!firstLineOnly) {
+        return trimmed;
+    }
+    const end = trimmed.search(/\r?\n/u);
+    return end === -1 ? trimmed : trimmed.slice(0, end).trim();
+}
+
 ;// CONCATENATED MODULE: ./src/functions/lock.ts
+
 
 
 
@@ -38295,7 +38312,7 @@ function constructUnlockCommand(environment, global) {
 // :returns: An object - EX: {environment: 'staging', global: false}
 function findEnvironment(context) {
     // Get the body of the comment
-    let body = issueCommentContext(context).payload.comment.body.trim();
+    let body = commandBody(issueCommentContext(context).payload.comment.body, getBooleanActionInput('first_line_only'));
     // Get the global lock flag from the Action input
     const globalFlag = getActionInput('global_lock_flag').trim();
     // Check if the global lock flag was provided
@@ -38346,8 +38363,7 @@ function findReason(context, sticky) {
     // Get the global lock flag from the Action input
     const globalFlag = getActionInput('global_lock_flag').trim();
     // Get the body of the comment and remove the global lock flag from the string
-    const body = issueCommentContext(context)
-        .payload.comment.body.trim()
+    const body = commandBody(issueCommentContext(context).payload.comment.body, getBooleanActionInput('first_line_only'))
         .replace(globalFlag, '')
         .trim();
     // Check if --reason was provided
@@ -41619,6 +41635,7 @@ function getInputs() {
     const disable_lock = getBooleanActionInput('disable_lock');
     const allow_sha_deployments = getBooleanActionInput('allow_sha_deployments');
     const disable_naked_commands = getBooleanActionInput('disable_naked_commands');
+    const first_line_only = getBooleanActionInput('first_line_only');
     const enforced_deployment_order = stringToArray(getActionInput('enforced_deployment_order'));
     const commit_verification = getBooleanActionInput('commit_verification');
     const ignored_checks = stringToArray(getActionInput('ignored_checks'));
@@ -41663,6 +41680,7 @@ function getInputs() {
         permissions: permissions,
         allow_sha_deployments: allow_sha_deployments,
         disable_naked_commands: disable_naked_commands,
+        first_line_only: first_line_only,
         mergeDeployMode: mergeDeployMode,
         unlockOnMergeMode: unlockOnMergeMode,
         environment_urls: environment_urls,
@@ -42853,6 +42871,7 @@ function finishOperation(runResult, result) {
 
 
 
+
 function finish(outcome) {
     if (outcome.error !== undefined) {
         const error = legacyApiError(outcome.error);
@@ -42925,7 +42944,7 @@ async function run() {
         }
         saveActionState('trusted_sha', github_context.sha);
         const issueComment = issueCommentContext(actionContext);
-        const body = issueComment.payload.comment.body.trim();
+        const body = commandBody(issueComment.payload.comment.body, inputs.first_line_only);
         if (await isDeprecated(body, octokit, github_context)) {
             saveActionState('bypass', 'true');
             return main_terminal(operation, {
