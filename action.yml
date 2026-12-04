@@ -161,6 +161,10 @@ inputs:
     description: 'If set to "true", then naked commands will be disabled. Example: ".deploy" will not trigger a deployment. Instead, you must use ".deploy to production" to trigger a deployment. This is useful if you want to prevent accidental deployments from happening. Read more about naked commands here: https://github.com/github/branch-deploy/blob/main/docs/naked-commands.md'
     required: false
     default: "false"
+  first_line_only:
+    description: 'If set to "true", only the first line of a comment is parsed as a command. Any later lines, such as a signature or a footer added by a tool, are ignored. Example: ".deploy to production" followed by a second line of text deploys to production'
+    required: false
+    default: "false"
   successful_deploy_labels:
     description: 'A comma separated list of labels to add to the pull request when a deployment is successful. Example: "deployed,success"'
     required: false

@@ -20,6 +20,7 @@ const DEFAULT_INPUTS = {
   deployment_order_scope: 'all',
   disable_lock: false,
   disable_naked_commands: false,
+  first_line_only: false,
   draft_permitted_targets: '',
   enforced_deployment_order: [],
   environment: 'production',

@@ -420,6 +420,16 @@ inputs:
     default:
       required: true
       type: string
+  first_line_only:
+    description:
+      type: string
+      required: true
+    required:
+      type: boolean
+      required: true
+    default:
+      required: true
+      type: string
   successful_deploy_labels:
     description:
       type: string

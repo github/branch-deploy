@@ -117,6 +117,7 @@ export function getInputs(): ActionInputs {
   const disable_lock = getBooleanActionInput('disable_lock')
   const allow_sha_deployments = getBooleanActionInput('allow_sha_deployments')
   const disable_naked_commands = getBooleanActionInput('disable_naked_commands')
+  const first_line_only = getBooleanActionInput('first_line_only')
   const enforced_deployment_order = stringToArray(
     getActionInput('enforced_deployment_order')
   )
@@ -183,6 +184,7 @@ export function getInputs(): ActionInputs {
     permissions: permissions,
     allow_sha_deployments: allow_sha_deployments,
     disable_naked_commands: disable_naked_commands,
+    first_line_only: first_line_only,
     mergeDeployMode: mergeDeployMode,
     unlockOnMergeMode: unlockOnMergeMode,
     environment_urls: environment_urls,
