@@ -18,6 +18,7 @@ import {nakedCommandCheck} from './functions/naked-command-check.ts'
 import {post} from './functions/post.ts'
 import {reactEmote} from './functions/react-emote.ts'
 import {unlockOnMerge} from './functions/unlock-on-merge.ts'
+import {commandBody} from './functions/command-body.ts'
 import {validPermissions} from './functions/valid-permissions.ts'
 import {finishOperation} from './operation-result.ts'
 import {
@@ -119,7 +120,10 @@ export async function run(): Promise<RunResult> {
 
     saveActionState('trusted_sha', context.sha)
     const issueComment = issueCommentContext(actionContext)
-    const body = issueComment.payload.comment.body.trim()
+    const body = commandBody(
+      issueComment.payload.comment.body,
+      inputs.first_line_only
+    )
     if (await isDeprecated(body, octokit, context)) {
       saveActionState('bypass', 'true')
       return terminal(operation, {

@@ -5,7 +5,12 @@ import {LOCK_METADATA} from './lock-metadata.ts'
 import {constructValidBranchName} from './valid-branch-name.ts'
 import {COLORS} from './colors.ts'
 import {API_HEADERS} from './api-headers.ts'
-import {getActionInput, setActionOutput} from '../action-io.ts'
+import {commandBody} from './command-body.ts'
+import {
+  getActionInput,
+  getBooleanActionInput,
+  setActionOutput
+} from '../action-io.ts'
 import {
   issueCommentContext,
   legacyApiError,
@@ -63,7 +68,10 @@ function findEnvironment(
   | {readonly environment: null; readonly global: true}
   | {readonly environment: string; readonly global: false} {
   // Get the body of the comment
-  let body = issueCommentContext(context).payload.comment.body.trim()
+  let body = commandBody(
+    issueCommentContext(context).payload.comment.body,
+    getBooleanActionInput('first_line_only')
+  )
 
   // remove the --reason <text> from the body if it exists
   if (body.includes('--reason')) {

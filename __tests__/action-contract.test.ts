@@ -71,6 +71,7 @@ const expectedInputContract = {
   disable_lock: {default: 'false', required: false},
   allow_sha_deployments: {default: 'false', required: false},
   disable_naked_commands: {default: 'false', required: false},
+  first_line_only: {default: 'false', required: false},
   successful_deploy_labels: {default: '', required: false},
   successful_noop_labels: {default: '', required: false},
   failed_deploy_labels: {default: '', required: false},
@@ -106,6 +107,7 @@ const expectedBooleanInputKeys = [
   'disable_lock',
   'allow_sha_deployments',
   'disable_naked_commands',
+  'first_line_only',
   'skip_successful_noop_labels_if_approved',
   'skip_successful_deploy_labels_if_approved',
   'use_security_warnings',
@@ -172,7 +174,7 @@ test('action input and output registries exactly match action.yml', () => {
     [...ACTION_OUTPUT_KEYS].sort(),
     Object.keys(outputs).sort()
   )
-  assert.strictEqual(ACTION_INPUT_KEYS.length, 51)
+  assert.strictEqual(ACTION_INPUT_KEYS.length, 52)
   assert.strictEqual(ACTION_OUTPUT_KEYS.length, 41)
 })
 
@@ -204,7 +206,7 @@ test('action input defaults, required flags, and accepted literals stay fixed', 
 
 test('typed input registries stay complete and exact', () => {
   assert.deepStrictEqual(BOOLEAN_ACTION_INPUT_KEYS, expectedBooleanInputKeys)
-  assert.strictEqual(BOOLEAN_ACTION_INPUT_KEYS.length, 16)
+  assert.strictEqual(BOOLEAN_ACTION_INPUT_KEYS.length, 17)
   assert.deepStrictEqual(INTEGER_ACTION_INPUT_KEYS, expectedIntegerInputKeys)
   assert.deepStrictEqual(LITERAL_ACTION_INPUT_KEYS, expectedLiteralInputKeys)
   assert.deepStrictEqual(LITERAL_ACTION_INPUT_VALUES, {

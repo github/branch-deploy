@@ -92,6 +92,7 @@ export interface ActionInputs {
   readonly deployment_confirmation_timeout: number
   readonly disable_lock: boolean
   readonly disable_naked_commands: boolean
+  readonly first_line_only: boolean
   readonly draft_permitted_targets: string
   readonly deployment_order_scope: DeploymentOrderScope
   readonly enforced_deployment_order: readonly string[]

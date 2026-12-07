@@ -35,6 +35,7 @@ const actionStatusMock = createMock<ActionStatus['actionStatus']>()
 
 installModuleMock(mock, new URL('../../src/actions-core.ts', import.meta.url), {
   debug: debugMock,
+  getBooleanInput: (name: string) => readInput(name) === 'true',
   getInput: getInputMock,
   info: infoMock,
   setOutput: setOutputMock,
@@ -136,6 +137,7 @@ beforeEach(testContext => {
   stubEnv(testContext, 'INPUT_ENVIRONMENT', 'production')
   stubEnv(testContext, 'INPUT_UNLOCK_TRIGGER', '.unlock')
   stubEnv(testContext, 'INPUT_GLOBAL_LOCK_FLAG', '--global')
+  stubEnv(testContext, 'INPUT_FIRST_LINE_ONLY', 'false')
 
   context = contextFor('.unlock')
   deleteRefMock = createMock<UnlockOctokit['rest']['git']['deleteRef']>(() =>
@@ -184,6 +186,18 @@ test('successfully releases a global deployment lock', async () => {
 
 test('successfully releases a development environment deployment lock', async () => {
   context = contextFor('.unlock development')
+  assert.strictEqual(await unlock(interactiveRequest()), true)
+  assertCalledWith(deleteRefMock, {
+    owner: 'corp',
+    repo: 'test',
+    ref: 'heads/development-branch-deploy-lock',
+    headers: API_HEADERS
+  })
+})
+
+test('ignores later comment lines when first_line_only is true', async testContext => {
+  stubEnv(testContext, 'INPUT_FIRST_LINE_ONLY', 'true')
+  context = contextFor('.unlock development\n\n---\n.unlock --global')
   assert.strictEqual(await unlock(interactiveRequest()), true)
   assertCalledWith(deleteRefMock, {
     owner: 'corp',
